@@ -61,6 +61,16 @@ export default function CareerStatsTable({ careerStats, position }: CareerStatsT
   };
 
   const columns = getColumnsForPosition(position);
+  const identityColumns = new Set(['season', 'team']);
+
+  const identityClass = (column: string, isHeader: boolean) => {
+    if (!identityColumns.has(column)) return '';
+    const background = isHeader ? 'bg-gray-50' : 'bg-white group-hover:bg-gray-50';
+    if (column === 'season') {
+      return `sticky left-0 z-20 min-w-[5.5rem] ${background}`;
+    }
+    return `sticky left-[5.5rem] z-20 min-w-[4.5rem] border-r border-gray-200 ${background}`;
+  };
 
   // Column headers mapping
   const columnHeaders: Record<string, string> = {
@@ -118,7 +128,7 @@ export default function CareerStatsTable({ careerStats, position }: CareerStatsT
             {columns.map((column) => (
               <th
                 key={column}
-                className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-200 whitespace-nowrap"
+                className={`px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-200 whitespace-nowrap ${identityClass(column, true)}`}
               >
                 {columnHeaders[column] || column}
               </th>
@@ -127,11 +137,11 @@ export default function CareerStatsTable({ careerStats, position }: CareerStatsT
         </thead>
         <tbody className="bg-white divide-y divide-gray-200">
           {careerStats.map((stat, index) => (
-            <tr key={`${stat.season}-${index}`} className="hover:bg-gray-50 transition-colors duration-150">
+            <tr key={`${stat.season}-${index}`} className="group hover:bg-gray-50 transition-colors duration-150">
               {columns.map((column) => (
                 <td
                   key={column}
-                  className="px-3 py-3 text-sm text-gray-900 border-b border-gray-100 whitespace-nowrap"
+                  className={`px-3 py-3 text-sm text-gray-900 border-b border-gray-100 whitespace-nowrap ${identityClass(column, false)}`}
                 >
                   {renderCellContent(stat, column)}
                 </td>

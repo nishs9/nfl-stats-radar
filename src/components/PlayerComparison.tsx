@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect } from 'react'; 
 import { useRouter } from 'next/navigation';
-import { PlayerDataResponse, getStatsForPosition, Player } from '@/types/player'; 
+import { PlayerDataResponse, getStatsForPosition, Player, StatDefinition } from '@/types/player'; 
 import PercentileSlider from '@/components/PercentileSlider';
 import PlayerSearch from '@/components/PlayerSearch';
 import PassMapComparison from '@/components/PassMapComparison';
+import CompareStatsTable from '@/components/CompareStatsTable';
+import NotFoundRecovery from '@/components/NotFoundRecovery';
 import Image from 'next/image';
 
 interface PlayerComparisonProps {
@@ -34,6 +36,7 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
   // UI state
   const [isLoading, setIsLoading] = useState(!!initialLeftPlayer);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [viewType, setViewType] = useState<'stats' | 'passMaps'>('stats');
   
   const router = useRouter();
@@ -54,6 +57,14 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
     
     try {
       const response = await fetch(`/api/player/${playerId}`);
+
+      if (response.status === 404) {
+        if (isLeftPlayer) {
+          setNotFound(true);
+        }
+        setPlayerData(null);
+        return;
+      }
       
       if (!response.ok) {
         throw new Error('Failed to fetch player data');
@@ -198,15 +209,24 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
+      <div className="flex justify-center items-center py-24">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }
 
+  if (notFound) {
+    return (
+      <NotFoundRecovery
+        title="Player not found"
+        message="No player matches that ID. Search for a player or return home to keep browsing."
+      />
+    );
+  }
+
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
+      <div className="flex flex-col items-center justify-center py-16">
         <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
           {error}
         </div>
@@ -233,6 +253,15 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
   // Get stat definitions
   const leftStatDefinitions = leftPlayerInfo ? getStatsForPosition(leftPlayerInfo.position) : [];
   const rightStatDefinitions = rightPlayerInfo ? getStatsForPosition(rightPlayerInfo.position) : [];
+  const bothPlayersReady = Boolean(leftPlayerData && rightPlayerData && leftPlayerInfo && rightPlayerInfo);
+  const alignedStatDefinitions: StatDefinition[] = [];
+  const seenStatKeys = new Set<string>();
+  [...leftStatDefinitions, ...rightStatDefinitions].forEach((statDef) => {
+    if (!seenStatKeys.has(statDef.key)) {
+      seenStatKeys.add(statDef.key);
+      alignedStatDefinitions.push(statDef);
+    }
+  });
 
   // Check if both players are QBs and seasons are valid for pass map
   const canShowPassMaps = 
@@ -310,7 +339,7 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
         />
       ) : (
         /* Split Screen Layout for Stats Comparison */
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 min-h-[600px]">
+        <div className={`grid grid-cols-1 lg:grid-cols-2 gap-8 ${bothPlayersReady ? '' : 'min-h-[600px]'}`}>
         
         {/* Left Player */}
         <div className="bg-white shadow-lg rounded-lg overflow-hidden">
@@ -374,6 +403,7 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
               </div>
 
               {/* Left Player Stats */}
+              {!bothPlayersReady && (
               <div className="p-6">
                 <h3 className="text-xl font-bold mb-4">Rankings for {leftSelectedSeason}</h3>
                 {!leftStats || !leftPercentiles ? (
@@ -397,6 +427,7 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
                   </div>
                 )}
               </div>
+              )}
             </>
           )}
         </div>
@@ -463,6 +494,7 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
               </div>
 
               {/* Right Player Stats */}
+              {!bothPlayersReady && (
               <div className="p-6">
                 <h3 className="text-xl font-bold mb-4">Rankings for {rightSelectedSeason}</h3>
                 {!rightStats || !rightPercentiles ? (
@@ -486,10 +518,29 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
                   </div>
                 )}
               </div>
+              )}
             </>
           )}
         </div>
       </div>
+      )}
+
+      {viewType === 'stats' && bothPlayersReady && leftPlayerInfo && rightPlayerInfo && (
+        <div className="mt-8">
+          <CompareStatsTable
+            stats={alignedStatDefinitions}
+            leftName={leftPlayerInfo.player_display_name}
+            rightName={rightPlayerInfo.player_display_name}
+            leftSeason={leftSelectedSeason || 0}
+            rightSeason={rightSelectedSeason || 0}
+            leftPlayerId={selectedLeftPlayer?.player_id || initialLeftPlayer?.playerId || ''}
+            rightPlayerId={selectedRightPlayer?.player_id || ''}
+            leftStats={leftStats}
+            rightStats={rightStats}
+            leftPercentiles={leftPercentiles}
+            rightPercentiles={rightPercentiles}
+          />
+        </div>
       )}
     </div>
   );

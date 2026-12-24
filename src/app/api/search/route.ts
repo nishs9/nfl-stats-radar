@@ -1,5 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+type SearchPlayer = {
+  player_id: string;
+  player_display_name: string;
+  recent_team: string;
+  position?: string;
+};
+
+function withPosition(player: SearchPlayer) {
+  const position = typeof player.position === 'string' ? player.position.trim() : '';
+  return {
+    player_id: player.player_id,
+    player_display_name: player.player_display_name,
+    recent_team: player.recent_team,
+    position,
+  };
+}
+
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const query = searchParams.get('q');
@@ -34,6 +51,24 @@ export async function GET(request: NextRequest) {
     })
 
     const responseBody = await response.text();
+
+    if (!response.ok) {
+      return new NextResponse(responseBody, {
+        status: response.status,
+        headers: {
+          'Content-Type': response.headers.get('content-type') ?? 'application-json',
+        },
+      });
+    }
+
+    try {
+      const payload = JSON.parse(responseBody);
+      if (Array.isArray(payload)) {
+        return NextResponse.json(payload.map(withPosition), { status: response.status });
+      }
+    } catch {
+      // Fall through and return the original body if it is not JSON search results.
+    }
   
     return new NextResponse(responseBody, {
       status: response.status,

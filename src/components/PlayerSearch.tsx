@@ -14,9 +14,14 @@ type Player = {
 interface PlayerSearchProps {
   onPlayerSelect?: (player: Player) => void;
   placeholder?: string;
+  compact?: boolean;
 }
 
-export default function PlayerSearch({ onPlayerSelect, placeholder = "Search for a player..." }: PlayerSearchProps) {
+function formatPlayerMeta(player: Player) {
+  return [player.position, player.recent_team].filter(Boolean).join(' • ');
+}
+
+export default function PlayerSearch({ onPlayerSelect, placeholder = "Search for a player...", compact = false }: PlayerSearchProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Player[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -88,11 +93,15 @@ export default function PlayerSearch({ onPlayerSelect, placeholder = "Search for
   }
 
   return (
-    <div className="w-full max-w-md mx-auto relative min-h-0" ref={searchRef}>
+    <div className={`relative min-h-0 w-full ${compact ? '' : 'mx-auto max-w-md'}`} ref={searchRef}>
       <form onSubmit={handleSearch} className="relative">
         <input
           type="text"
-          className="w-full p-3 border rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className={`w-full border shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+            compact
+              ? 'rounded-md border-gray-300 bg-white py-2 pl-3 pr-16 text-sm text-gray-900 placeholder:text-gray-500'
+              : 'rounded-md p-3'
+          }`}
           placeholder={placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -101,13 +110,15 @@ export default function PlayerSearch({ onPlayerSelect, placeholder = "Search for
         
         <button 
           type="submit"
-          className="absolute right-2 top-2 bg-blue-500 text-white p-1 rounded-md hover:bg-blue-600"
+          className={`absolute bg-blue-500 text-white rounded-md hover:bg-blue-600 ${
+            compact ? 'right-1.5 top-1.5 px-2 py-1 text-xs' : 'right-2 top-2 p-1'
+          }`}
         >
           Search
         </button>
 
         {isLoading && (
-          <div className="absolute right-12 top-3">
+          <div className={`absolute ${compact ? 'right-14 top-2' : 'right-12 top-3'}`}>
             <svg className="animate-spin h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -116,7 +127,7 @@ export default function PlayerSearch({ onPlayerSelect, placeholder = "Search for
         )}
 
         {showResults && results.length > 0 && (
-          <div className="absolute z-10 w-full bg-white mt-1 border rounded-md shadow-lg max-h-72 overflow-y-auto">
+          <div className="absolute z-50 w-full bg-white mt-1 border rounded-md shadow-lg max-h-72 overflow-y-auto text-gray-900">
             <ul>
               {results.map((player) => (
                 <li key={player.player_id} className="border-b last:border-b-0">
@@ -130,7 +141,7 @@ export default function PlayerSearch({ onPlayerSelect, placeholder = "Search for
                     >
                       <div className="font-medium">{player.player_display_name}</div>
                       <div className="text-sm text-gray-500">
-                        {player.position} • {player.recent_team}
+                        {formatPlayerMeta(player)}
                       </div>
                     </button>
                   ) : (
@@ -141,7 +152,7 @@ export default function PlayerSearch({ onPlayerSelect, placeholder = "Search for
                     >
                       <div className="font-medium">{player.player_display_name}</div>
                       <div className="text-sm text-gray-500">
-                        {player.position} • {player.recent_team}
+                        {formatPlayerMeta(player)}
                       </div>
                     </Link>
                   )}
@@ -152,7 +163,7 @@ export default function PlayerSearch({ onPlayerSelect, placeholder = "Search for
         )}
 
         {showResults && query.length >= 2 && results.length === 0 && !isLoading && (
-          <div className="absolute z-10 w-full bg-white mt-1 border rounded-md shadow-lg p-3">
+          <div className="absolute z-50 w-full bg-white mt-1 border rounded-md shadow-lg p-3 text-gray-900">
             No players found
           </div>
         )}

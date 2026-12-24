@@ -11,6 +11,7 @@ interface PercentileSliderProps {
   value: string | number | null | undefined; 
   playerId: string;
   season: number;
+  hideLabel?: boolean;
 }
 
 // Utility function to get the ordinal suffix
@@ -30,7 +31,8 @@ export default function PercentileSlider({
   percentile, 
   value,
   playerId,
-  season
+  season,
+  hideLabel = false,
 }: PercentileSliderProps) {
   const router = useRouter();
   const [animatedPercentile, setAnimatedPercentile] = useState(0);
@@ -64,19 +66,21 @@ export default function PercentileSlider({
 
   return (
     <div 
-      className="mb-6 cursor-pointer transition-transform hover:scale-[1.02] hover:shadow-md rounded-lg p-2"
+      className={`${hideLabel ? 'mb-0' : 'mb-6'} cursor-pointer transition-transform hover:scale-[1.02] hover:shadow-md rounded-lg p-2`}
       onClick={handleStatClick}
     >
-      <div className="flex justify-between items-center mb-1">
-        <div className="relative group">
-          <span className="text-sm font-medium text-gray-700 cursor-help">{stat.label}</span>
-          {stat.description && (
-            <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-64 bg-gray-900 text-white text-xs rounded-lg p-2 shadow-lg z-10">
-              {stat.description}
-              <div className="absolute bottom-[-6px] left-3 w-3 h-3 bg-gray-900 transform rotate-45"></div>
-            </div>
-          )}
-        </div>
+      <div className={`flex items-center mb-1 ${hideLabel ? 'justify-end' : 'justify-between'}`}>
+        {!hideLabel && (
+          <div className="relative group">
+            <span className="text-sm font-medium text-gray-700 cursor-help">{stat.label}</span>
+            {stat.description && (
+              <div className="absolute left-0 bottom-full mb-2 hidden group-hover:block w-64 bg-gray-900 text-white text-xs rounded-lg p-2 shadow-lg z-10">
+                {stat.description}
+                <div className="absolute bottom-[-6px] left-3 w-3 h-3 bg-gray-900 transform rotate-45"></div>
+              </div>
+            )}
+          </div>
+        )}
         <span className="text-sm font-semibold text-blue-600">
           {displayValue !== null && displayValue !== undefined ? displayValue : 'N/A'} 
           <span className="text-xs text-gray-500 ml-1">({displayPercentile}{getOrdinalSuffix(percentile)} %ile)</span>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col">
+    <div className="flex flex-1 flex-col bg-gray-100">
       {/* Dark header section */}
       <div className="w-full text-white flex flex-col items-center py-12 px-4" style={{ backgroundColor: 'var(--brand-primary)' }}>
         <div className="relative w-20 h-20 mb-2">
@@ -34,7 +34,7 @@ export default function Home() {
                 href="/compare"
                 className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg inline-flex items-center justify-center transition-colors whitespace-nowrap"
               >
-                Player Comparison Tool
+                Player Comparison
               </Link>
               <Link 
                 href="/power-rankings"
