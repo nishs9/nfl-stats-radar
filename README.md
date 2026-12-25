@@ -13,12 +13,12 @@ A website for visualizing NFL player statistics. The main feature of this web ap
   - Charts showing how a player's stats compare to the rest of the league
   - Percentile sliders for easy visual comparison (similar to Baseball Savant)
   - Pass map visualizations for QBs (2010 - present)
+- Integration with my own NFL simulation engine
 
 ## Future Features + Plans
 - Live game scores and statistics
 - Catch map visualizations for WRs
 - Player radar charts (i.e. something similar to the classic attribute radar charts in FIFA)
-- Integration with a game simulation model
 
 ## Getting Started
 
@@ -76,3 +76,5 @@ MIT
 The data that NFL Stats Radar relies on comes from a public repo provided by nflverse. I use the player season stats data specifically for this project but the repo has even more detailed data from current and past seasons. All of this data can be accessed and downloaded from [here](https://github.com/nflverse/nflverse-data/releases).
 
 Here is a link to nflverse's main GitHub page as well: https://github.com/nflverse
+
+The power ranking and simulation engine picks on this site are based on my own custom version of RPI (Rating Percentage Index) and my own simulation model that I have been working on over the last couple of years.
