@@ -8,11 +8,13 @@ import CareerStatsTable from '@/components/CareerStatsTable';
 import GameLogsTable from '@/components/GameLogsTable';
 import QBPassMap from '@/components/QBPassMap';
 import Image from 'next/image';
+import NotFoundRecovery from '@/components/NotFoundRecovery';
 
 export default function PlayerPage({params}: {params: Promise<{ playerId: string }>}) {
   const [playerData, setPlayerData] = useState<PlayerDataResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
   const [selectedSeason, setSelectedSeason] = useState<number | null>(null);
   const [loadedSeason, setLoadedSeason] = useState<number | null>(null);
   const [imageError, setImageError] = useState(false);
@@ -68,9 +70,22 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
     async function fetchInitialPlayerData() {
       setIsLoading(true);
       setImageError(false);
+      setError(null);
+      setNotFound(false);
       try {
-        const response = await fetch(`/api/player/${playerId}`); 
+        const urlSeasonParam = searchParams.get('season');
+        const urlSeason = urlSeasonParam && !isNaN(Number(urlSeasonParam)) ? Number(urlSeasonParam) : null;
+        const endpoint = urlSeason
+          ? `/api/player/${playerId}?season=${urlSeason}`
+          : `/api/player/${playerId}`;
+        const response = await fetch(endpoint); 
         
+        if (response.status === 404) {
+          setNotFound(true);
+          setPlayerData(null);
+          return;
+        }
+
         if (!response.ok) {
           throw new Error('Failed to fetch player data');
         }
@@ -78,15 +93,16 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
         const data: PlayerDataResponse = await response.json();
         setPlayerData(data);
         
-        // Set initial season if not already set
-        if (selectedSeason === null && data.seasons && data.seasons.length > 0) {
-          const urlSeason = searchParams.get('season');
-          const initialSeason = urlSeason ? Number(urlSeason) : data.seasons[0];
+        if (data.seasons && data.seasons.length > 0) {
+          const seasonIsAvailable = urlSeason !== null && data.seasons.includes(urlSeason);
+          const initialSeason = seasonIsAvailable ? urlSeason : data.seasons[0];
           setSelectedSeason(initialSeason);
-          // Only mark as loaded if we got stats for the season we actually selected
-          // API returns first season's stats, so only mark loaded if no URL season or if it matches first season
-          if (!urlSeason || initialSeason === data.seasons[0]) {
+          // Initial request already loaded this season's stats when the URL season is valid
+          // or when no season was provided (API returns the latest season).
+          if (!urlSeason || seasonIsAvailable) {
             setLoadedSeason(initialSeason);
+          } else {
+            setLoadedSeason(null);
           }
         }
       } catch (err) {
@@ -131,7 +147,7 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
     }
 
     fetchSeasonStats();
-  }, [playerId, selectedSeason, loadedSeason]);
+  }, [playerId, selectedSeason, loadedSeason, playerData]);
 
   const handleSeasonChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newSeason = Number(e.target.value);
@@ -154,14 +170,23 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
 
   if (isLoading) { 
     return (
-      <div className="flex justify-center items-center min-h-screen">
+      <div className="flex justify-center items-center py-24">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
       </div>
     );
   }
+  if (notFound) {
+    return (
+      <NotFoundRecovery
+        title="Player not found"
+        message="No player matches that ID. Search for a player or return home to keep browsing."
+      />
+    );
+  }
+
   if (error || !playerData) {
      return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
+      <div className="flex flex-col items-center justify-center py-16">
         <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
           {error || 'Could not load player data'}
         </div>
@@ -179,7 +204,7 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
   const statDefinitions = getStatsForPosition(playerInfo.position); 
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-8">
       <div className="mb-8 flex gap-4">
         <button 
           className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded inline-flex items-center"
@@ -195,8 +220,8 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
         </button>
       </div>
 
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden">
-        <div className="text-white p-6" style={{ backgroundColor: 'var(--brand-primary)' }}>
+      <div className="bg-white shadow-lg rounded-lg">
+        <div className="rounded-t-lg text-white p-6" style={{ backgroundColor: 'var(--brand-primary)' }}>
            <div className="flex flex-col md:flex-row items-center md:items-start">
             <div className="relative w-32 h-32 rounded-full overflow-hidden flex-shrink-0 mb-4 md:mb-0 md:mr-6 bg-gray-700">
               <Image 
@@ -335,8 +360,8 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
                       position={playerInfo.position} 
                     />
                   </div>
-                  <div className="mt-4 text-xs text-gray-500 text-center md:hidden">
-                    Scroll horizontally to view all columns
+                  <div className="mt-4 text-xs text-gray-500 text-center">
+                    Scroll horizontally to view all columns. Week and opponent stay visible.
                   </div>
                 </>
               ) : (
@@ -366,8 +391,8 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
                   position={playerInfo.position} 
                 />
               </div>
-              <div className="mt-4 text-xs text-gray-500 text-center md:hidden">
-                Scroll horizontally to view all columns
+              <div className="mt-4 text-xs text-gray-500 text-center">
+                Scroll horizontally to view all columns. Season and team stay visible.
               </div>
             </>
           ) : null}
