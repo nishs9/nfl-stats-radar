@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: '/compare', label: 'Player Comparison' },
   { href: '/power-rankings', label: 'Power Rankings' },
   { href: '/scatter-plot', label: 'Stats Scatter Plot' },
+  { href: '/sim-engine-picks', label: 'Sim Engine Picks' },
 ];
 
 function isActivePath(pathname: string, href: string) {
