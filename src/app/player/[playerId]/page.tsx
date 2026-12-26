@@ -361,7 +361,8 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
                     />
                   </div>
                   <div className="mt-4 text-xs text-gray-500 text-center">
-                    Scroll horizontally to view all columns. Week and opponent stay visible.
+                    <span className="md:hidden">Scroll horizontally to view all columns.</span>
+                    <span className="hidden md:inline">Scroll horizontally to view all columns. Week and opponent stay visible.</span>
                   </div>
                 </>
               ) : (
@@ -392,7 +393,8 @@ export default function PlayerPage({params}: {params: Promise<{ playerId: string
                 />
               </div>
               <div className="mt-4 text-xs text-gray-500 text-center">
-                Scroll horizontally to view all columns. Season and team stay visible.
+                <span className="md:hidden">Scroll horizontally to view all columns.</span>
+                <span className="hidden md:inline">Scroll horizontally to view all columns. Season and team stay visible.</span>
               </div>
             </>
           ) : null}

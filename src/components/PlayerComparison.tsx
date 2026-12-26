@@ -342,7 +342,7 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
         <div className={`grid grid-cols-1 lg:grid-cols-2 gap-8 ${bothPlayersReady ? '' : 'min-h-[600px]'}`}>
         
         {/* Left Player */}
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div className={`bg-white shadow-lg rounded-lg ${showLeftPlayerSearch ? 'overflow-visible' : 'overflow-hidden'}`}>
           {showLeftPlayerSearch ? (
             /* Player Search State */
             <div className="p-6">
@@ -433,7 +433,7 @@ export default function PlayerComparison({ initialLeftPlayer }: PlayerComparison
         </div>
 
         {/* Right Player */}
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div className={`bg-white shadow-lg rounded-lg ${selectedRightPlayer ? 'overflow-hidden' : 'overflow-visible'}`}>
           {!selectedRightPlayer ? (
             /* Player Search State */
             <div className="p-6">

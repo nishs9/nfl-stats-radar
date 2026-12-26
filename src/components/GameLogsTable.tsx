@@ -62,9 +62,9 @@ export default function GameLogsTable({ gameLogs, position }: GameLogsTableProps
     if (!identityColumns.has(column)) return '';
     const background = isHeader ? 'bg-gray-50' : 'bg-white group-hover:bg-gray-50';
     if (column === 'week') {
-      return `sticky left-0 z-20 min-w-[4.5rem] ${background}`;
+      return `min-w-[3.25rem] md:sticky md:left-0 md:z-20 md:min-w-[4.5rem] ${background}`;
     }
-    return `sticky left-[4.5rem] z-20 min-w-[6.5rem] border-r border-gray-200 ${background}`;
+    return `min-w-[4.5rem] md:sticky md:left-[4.5rem] md:z-20 md:min-w-[6.5rem] md:border-r md:border-gray-200 ${background}`;
   };
 
   const columnHeaders: Record<string, string> = {
@@ -120,7 +120,7 @@ export default function GameLogsTable({ gameLogs, position }: GameLogsTableProps
             {columns.map((column) => (
               <th
                 key={column}
-                className={`px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-200 whitespace-nowrap ${identityClass(column, true)}`}
+                className={`px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-200 whitespace-nowrap md:px-3 md:py-3 ${identityClass(column, true)}`}
               >
                 {columnHeaders[column] || column}
               </th>
@@ -133,7 +133,7 @@ export default function GameLogsTable({ gameLogs, position }: GameLogsTableProps
               {columns.map((column) => (
                 <td
                   key={column}
-                  className={`px-3 py-3 text-sm text-gray-900 border-b border-gray-100 whitespace-nowrap ${identityClass(column, false)}`}
+                  className={`px-2 py-2 text-sm text-gray-900 border-b border-gray-100 whitespace-nowrap md:px-3 md:py-3 ${identityClass(column, false)}`}
                 >
                   {renderCellContent(stat, column)}
                 </td>
