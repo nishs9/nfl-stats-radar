@@ -159,7 +159,7 @@ export default function SimEnginePicksPage() {
       </div>
 
       <div className="mb-6 rounded-lg bg-white p-6 shadow-lg">
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="season-select" className="mb-2 block text-sm font-medium text-gray-700">
               Season
@@ -245,7 +245,7 @@ export default function SimEnginePicksPage() {
           <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-t-2 border-blue-500"></div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {games.map((game) => (
             <SimPickCard
               key={game.game_id}
